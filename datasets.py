@@ -1,4 +1,4 @@
-_RGBD_SOD_ROOT = "<rgbdsod root>"
+_RGBD_SOD_ROOT = "../datasets"
 _RGBT_SOD_ROOT = "<rgbtsod root>"
 
 # RGB-D SOD
@@ -109,4 +109,16 @@ VT821 = dict(
     image=dict(path=f"{_RGBT_SOD_ROOT}/VT821/RGB", suffix=".jpg"),
     depth=dict(path=f"{_RGBT_SOD_ROOT}/VT821/thermal", suffix=".jpg"),
     mask=dict(path=f"{_RGBT_SOD_ROOT}/VT821/GT", suffix=".jpg"),
+)
+
+NEU_RSDDS_AUG_TR = dict(
+    image=dict(path=f"{_RGBD_SOD_ROOT}/NEU-RSDDS-AUG/Image_train", suffix=".bmp"),
+    depth=dict(path=f"{_RGBD_SOD_ROOT}/NEU-RSDDS-AUG/Depth_train", suffix=".bmp"),
+    mask=dict(path=f"{_RGBD_SOD_ROOT}/NEU-RSDDS-AUG/GT_train", suffix=".png"),
+)
+
+NEU_RSDDS_AUG_TE = dict(
+    image=dict(path=f"{_RGBD_SOD_ROOT}/NEU-RSDDS-AUG/Image_test", suffix=".bmp"),
+    depth=dict(path=f"{_RGBD_SOD_ROOT}/NEU-RSDDS-AUG/Depth_test", suffix=".bmp"),
+    mask=dict(path=f"{_RGBD_SOD_ROOT}/NEU-RSDDS-AUG/GT_test", suffix=".png"),
 )

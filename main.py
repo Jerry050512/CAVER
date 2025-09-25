@@ -171,9 +171,9 @@ def testing(model, msg_logger, cfg):
             pin_memory=True,
         )
         print(f"Testing on {te_data_name} with {len(te_dataset)} samples")
-        pred_save_path = os.path.join(cfg.path.save, te_data_name)
+        pred_save_path = os.path.join(cfg.output_root, "predictions")
         seg_results = eval_once(model=model, save_path=pred_save_path, data_loader=te_loader, show_bar=cfg.show_bar)
-        msg_logger(name="log", msg=f"Results on {te_data_path}:\n{seg_results}")
+        msg_logger(name="log", msg=f"Results on {te_data_name}:\n{seg_results}")
 
         csv_row.extend(list(seg_results.values()))
 
@@ -289,14 +289,15 @@ def training(model, msg_logger, cfg):
             dict(smap=logits.sigmoid(), img=batch["image"], dep=batch["depth"], msk=batch["mask"]),
             save_path=os.path.join(cfg.vis_path, f"epoch-{epoch_idx}.png"),
         )
-        torch.save(model.state_dict(), cfg.path.state)
+        if epoch_idx == cfg.args.epoch_num + cfg.cooldown_epoch_num - 1:
+            torch.save(model.state_dict(), os.path.join(cfg.output_root, "checkpoint.pth"))
         time_logger.now(pre_msg="An Epoch End...")
 
 
 def parse_config():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=str, required=True)
-    parser.add_argument("--output-root", type=str, default="output")
+    parser.add_argument("--output-root", type=str, default="/hy-tmp/output")
     parser.add_argument("--model-name", type=str, required=True)
     parser.add_argument("--load-from", type=str)
     parser.add_argument("--pretrained", type=str, help="Pretrained params of the backbone of your model.")
@@ -319,8 +320,9 @@ def parse_config():
     os.makedirs(cfg.path.exp, exist_ok=True)
     os.makedirs(cfg.path.save, exist_ok=True)
     os.makedirs(cfg.path.pth, exist_ok=True)
+    os.makedirs(os.path.join(cfg.output_root, "predictions"), exist_ok=True)
 
-    with open(cfg.path.log, encoding="utf-8", mode="w") as f:
+    with open(os.path.join(cfg.output_root, "result.log"), encoding="utf-8", mode="w") as f:
         f.write(f"=== {datetime.now()} ===\n")
     with open(cfg.path.cfg, encoding="utf-8", mode="w") as f:
         f.write(cfg.pretty_text)
@@ -349,7 +351,7 @@ def main():
     pt_utils.initialize_seed_cudnn(seed=cfg.args.base_seed, deterministic=cfg.args.deterministic)
     print(f"[{datetime.now()}] {cfg.path.exp} with base_seed {cfg.args.base_seed}")
 
-    msg_logger = MsgLogger(log=cfg.path.log)
+    msg_logger = MsgLogger(log=os.path.join(cfg.output_root, "result.log"))
 
     if hasattr(model_lib, cfg.model_name):
         ModuleClass = getattr(model_lib, cfg.model_name)
